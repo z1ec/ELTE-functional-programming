@@ -123,7 +123,10 @@ averageVisibleDanger cs = if length validUnits == 0 then 0.00 else fromIntegral 
 ------------------------------------------------------------------------
 
 insertCreature :: Creature -> Forest -> Forest
-insertCreature c t = undefined
+insertCreature c Leaf = Node c Leaf Leaf
+insertCreature c (Node x l r)
+  | danger c < danger x = Node x (insertCreature c l) r
+  | otherwise = Node x l (insertCreature c r)
 
 -- main = print (insertCreature griffin Leaf)                                                                                                                                    -- Node (Creature {cname = "Aurelia", species = "Griffin", danger = 6, energy = 80, isVisible = True}) Leaf Leaf
 -- main = print ((insertCreature unicorn (insertCreature dragon (insertCreature griffin Leaf)) == Node griffin (Node unicorn Leaf Leaf) (Node dragon Leaf Leaf)))                -- True
@@ -136,7 +139,8 @@ insertCreature c t = undefined
 ------------------------------------------------------------------------
 
 countEnergetic :: Int -> Forest -> Int
-countEnergetic k t = undefined
+countEnergetic _ Leaf = 0
+countEnergetic k (Node x l r) = (if energy x >= k then 1 else 0) + countEnergetic k l + countEnergetic k r 
 
 -- main = print (countEnergetic 80 forest1)  -- 3
 -- main = print (countEnergetic 95 forest1)  -- 1
@@ -150,7 +154,8 @@ countEnergetic k t = undefined
 ------------------------------------------------------------------------
 
 peacefulVisible :: Forest -> [Creature]
-peacefulVisible t = undefined
+peacefulVisible Leaf = []
+peacefulVisible (Node x l r) = (if danger x <= 4 && isVisible x then [x] else []) ++ peacefulVisible l ++ peacefulVisible r
 
 -- main = print (map cname (peacefulVisible forest1))              -- ["Ignis","Sylph"]
 -- main = print ((peacefulVisible forest1 == [phoenix, unicorn]))  -- True
@@ -171,7 +176,23 @@ peacefulVisible t = undefined
 ------------------------------------------------------------------------
 
 removeByName :: String -> Forest -> Forest
-removeByName target t = undefined
+removeByName _ Leaf = Leaf 
+removeByName target (Node x l r)
+  | cname x == target = deleteNode l r
+  | otherwise = Node x (removeByName target l) (removeByName target r)
+
+deleteNode :: Forest -> Forest -> Forest
+deleteNode Leaf Leaf = Leaf
+deleteNode Leaf r = r
+deleteNode l Leaf = l
+deleteNode l r = Node m l (removeByName (cname m) r)
+  where
+    m = mostSub r
+
+mostSub :: Forest -> Creature
+mostSub (Node x Leaf _) = x
+mostSub (Node _ l _) = mostSub l
+
 
 -- main = print ((removeByName "Pip" forest1 == Node griffin (Node phoenix Leaf (Node unicorn Leaf Leaf)) (Node werewolf (Node troll Leaf Leaf) (Node dragon Leaf Leaf))))     -- True
 -- main = print ((removeByName "Sylph" forest2 == Node troll (Node phoenix Leaf Leaf) (Node dragon Leaf (Node basilisk Leaf Leaf))))                                           -- True
@@ -188,7 +209,12 @@ removeByName target t = undefined
 ------------------------------------------------------------------------
 
 levelNames :: Forest -> [String]
-levelNames t = undefined
+levelNames t = bfs [t]
+
+bfs :: [Forest] -> [String]
+bfs [] = []
+bfs (Leaf : rest) = bfs rest
+bfs (Node x l r : rest) = cname x : bfs (rest ++ [l, r])
 
 -- main = print (levelNames forest1)                   -- ["Aurelia","Ignis","Riven","Pip","Sylph","Bramble","Cinder"]
 -- main = print (levelNames forest2)                   -- ["Bramble","Sylph","Cinder","Ignis","Vex"]
@@ -204,7 +230,12 @@ levelNames t = undefined
 ------------------------------------------------------------------------
 
 tiredChildren :: Forest -> [(String, Int)]
-tiredChildren t = undefined
+tiredChildren Leaf = []
+tiredChildren (Node x l r) = checkChild x l ++ checkChild x r ++ tiredChildren l ++ tiredChildren r
+
+checkChild :: Creature -> Forest -> [(String, Int)]
+checkChild _ Leaf = []
+checkChild p (Node c _ _) = if energy c < energy p then [(cname c, energy c)] else []
 
 -- main = print (tiredChildren forest1)                                      -- [("Riven",65),("Pip",45),("Sylph",75),("Bramble",50)]
 -- main = print (tiredChildren forest2)                                      -- [("Vex",60)]
@@ -219,7 +250,12 @@ tiredChildren t = undefined
 ------------------------------------------------------------------------
 
 visibleSiblings :: Forest -> [(String, String)]
-visibleSiblings t = undefined
+visibleSiblings Leaf = []
+visibleSiblings (Node _ l r) = bothVisible l r ++ visibleSiblings l ++ visibleSiblings r
+
+bothVisible :: Forest -> Forest -> [(String, String)]
+bothVisible (Node a _ _) (Node b _ _) = if isVisible a && isVisible b then [(cname a, cname b)] else []
+bothVisible _ _ = []
 
 -- main = print (visibleSiblings forest2)                                                                                                   -- [("Sylph","Cinder")]
 -- main = print (visibleSiblings forest1)                                                                                                   -- []
