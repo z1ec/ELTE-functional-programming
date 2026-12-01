@@ -78,7 +78,7 @@ forest2 =
 ------------------------------------------------------------------------
 
 hiddenCreatures :: [Creature] -> [Creature]
-hiddenCreatures cs = undefined
+hiddenCreatures cs = [ unit | unit <- cs, isVisible unit == False]
 
 -- main = print (map cname (hiddenCreatures allCreatures))                               -- ["Vex","Bramble","Pip","Riven"]
 -- main = print ((hiddenCreatures allCreatures == [basilisk, troll, sprite, werewolf]))  -- True
@@ -91,7 +91,7 @@ hiddenCreatures cs = undefined
 ------------------------------------------------------------------------
 
 lowEnergyNames :: Int -> [Creature] -> [String]
-lowEnergyNames limit cs = undefined
+lowEnergyNames limit cs = [ cname unit | unit <- cs, energy unit < limit ]
 
 -- main = print (lowEnergyNames 65 allCreatures)        -- ["Vex","Bramble","Pip"]
 -- main = print (lowEnergyNames 80 [unicorn, griffin])  -- ["Sylph"]
@@ -104,7 +104,12 @@ lowEnergyNames limit cs = undefined
 ------------------------------------------------------------------------
 
 averageVisibleDanger :: [Creature] -> Double
-averageVisibleDanger cs = undefined
+averageVisibleDanger [] = 0.0
+averageVisibleDanger cs = if length validUnits == 0 then 0.00 else fromIntegral (sum validUnits) / fromIntegral (length validUnits)
+    where
+        validUnits = [ danger unit | unit <- cs, isVisible unit == True ]
+
+
 
 -- main = print (averageVisibleDanger allCreatures)        -- 5.25
 -- main = print (averageVisibleDanger [phoenix, unicorn])  -- 3.0
