@@ -59,7 +59,7 @@ allPlayers = [player1, player2, player3, player4, player5, player6, player7, pla
 --
 -- A1 (endterm3 #4e). Total score of a player.
 totalScore :: Player -> Int
-totalScore = undefined
+totalScore p = sum (playerScores p)
 -- main = print (totalScore player1)  -- 60
 -- main = print (totalScore player8)  -- 20
 
@@ -71,7 +71,7 @@ totalScore = undefined
 --
 -- A2 (endterm3 #4a). Players belonging to the given team.
 playersOf :: Team -> [Player] -> [Player]
-playersOf = undefined
+playersOf team list = [ p | p <- list, teamID team == (teamID (playerTeam p)) ]
 -- main = print (map playerName (playersOf team2 allPlayers))  -- ["Charlie","David","John","Peter"]
 -- main = print (map playerName (playersOf team0 allPlayers))  -- []
 
@@ -85,7 +85,7 @@ playersOf = undefined
 --
 -- A3 (endterm3 #4c). The maximum total score from a list of players (0 for []).
 maxTotal :: [Player] -> Int
-maxTotal = undefined
+maxTotal list = maximum [ sum (playerScores p) | p <- list ]
 -- main = print (maxTotal allPlayers)  -- 84
 -- main = print (maxTotal [player1, player2])  -- 75
 -- main = print (maxTotal [])  -- 0
@@ -102,7 +102,7 @@ maxTotal = undefined
 --
 -- B1 (endterm3 #4d). Players whose total score equals k.
 withTotal :: Int -> [Player] -> [Player]
-withTotal = undefined
+withTotal k list = [ p | p <- list, sum (playerScores p) == k ]
 -- main = print (map playerName (withTotal 66 allPlayers))  -- ["Charlie","John"]
 -- main = print (map playerName (withTotal 1 allPlayers))  -- []
 
@@ -115,7 +115,7 @@ withTotal = undefined
 --
 -- B2. Номера всех команд, без повторов, в порядке появления.
 teamIds :: [Player] -> [Int]
-teamIds = undefined
+teamIds list = nub [ teamID (playerTeam p) | p <- list ]
 -- main = print (teamIds allPlayers)  -- [1,2,3]
 -- main = print (teamIds [player5, player1, player6])  -- [3,1]
 -- main = print (teamIds [])  -- []
@@ -127,7 +127,7 @@ teamIds = undefined
 --
 -- B3. Суммарные очки команды с номером tid.
 teamTotal :: Int -> [Player] -> Int
-teamTotal = undefined
+teamTotal tid list = sum (concat [ (playerScores p) | p <- list, teamID (playerTeam p) == tid ])
 -- main = print (teamTotal 1 players)  -- 135
 -- main = print (teamTotal 2 allPlayers)  -- 236
 -- main = print (teamTotal 9 allPlayers)  -- 0
@@ -158,7 +158,11 @@ teamTotal = undefined
 --   e. Calculate the total score of a player.               (A1)
 --   f. Put together, finding players with top scores.       (здесь)
 topScorersInTeam :: Team -> [Player] -> [Player]
-topScorersInTeam = undefined
+topScorersInTeam team list = [ p | p <- list, teamID (playerTeam p) == teamID team, sum (playerScores p) == (maxScore list team)]
+    where 
+        maxScore list team = maximum [ sum (playerScores p) | p <- list, teamID (playerTeam p) == teamID team ]
+
+
 -- main = print (topScorersInTeam team1 [player1, player2, player3, player4, player5, player6])  -- [Player {playerID = 2, playerName = "Bob", playerTeam = Team {teamName = "Team A", teamID = 1}, playerScores = [15,25,35]}]
 -- main = print (topScorersInTeam team2 [player1, player2, player3, player4, player5, player6])  -- [Player {playerID = 4, playerName = "David", playerTeam = Team {teamName = "Team B", teamID = 2}, playerScores = [18,28,38]}]
 -- main = print (topScorersInTeam team3 [player1, player2, player3, player4, player5, player6])  -- [Player {playerID = 6, playerName = "Frank", playerTeam = Team {teamName = "Team C", teamID = 3}, playerScores = [16,26,36]}]
@@ -178,8 +182,17 @@ topScorersInTeam = undefined
 --
 -- C2 (endterm4 #3, 20p). Given a list of players, find the team with the top
 --   total score. Return the id of the top team.
+
+
 topTeam :: [Player] -> Int
-topTeam = undefined
+topTeam [] = error "No Team!"
+topTeam list = snd (maximum pairs)
+    where
+        ids list = [ teamID (playerTeam p) | p <- list ]
+        teamSum tid = sum (concat [ playerScores p | p <- list, teamID (playerTeam p) == tid ])
+        pairs = [ (teamSum tid, tid) | tid <- ids list]
+
+
 -- main = print (topTeam [player1, player2, player3, player4, player5, player6])  -- 3
 -- main = print (topTeam [player1, player2, player3, player4])  -- 2
 -- main = print (topTeam [player1])  -- 1
