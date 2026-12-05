@@ -96,7 +96,8 @@ treeExample2 = Node 8 (Node 3 (Node 12 Leaf Leaf) (Node 2 Leaf Leaf)) (Node 15 (
 --
 -- A1. Сколько в дереве узлов (Node)?
 size :: Tree a -> Int
-size = undefined
+size Leaf = 0
+size (Node x l r) = 1 + size l + size r
 -- main = print (size tree1)  -- 7
 -- main = print (size tree3)  -- 4
 -- main = print (size (Leaf :: Tree Int))  -- 0
@@ -106,7 +107,8 @@ size = undefined
 --
 -- A2. Сумма всех значений.
 sumTree :: Tree Int -> Int
-sumTree = undefined
+sumTree Leaf = 0
+sumTree (Node x l r) = x + sumTree l + sumTree r
 -- main = print (sumTree tree1)  -- 21
 -- main = print (sumTree treeExample1)  -- 34
 -- main = print (sumTree Leaf)  -- 0
@@ -121,7 +123,8 @@ sumTree = undefined
 --
 -- A3. Значения в порядке preorder.
 preorder :: Tree a -> [a]
-preorder = undefined
+preorder Leaf = []
+preorder (Node x l r) = [x] ++ preorder l ++ preorder r
 -- main = print (preorder tree1)  -- [0,1,3,4,2,5,6]
 -- main = print (preorder tree3)  -- [4,2,1,3]
 
@@ -138,7 +141,8 @@ preorder = undefined
 --
 -- B1. Значения в порядке inorder.
 inorder :: Tree a -> [a]
-inorder = undefined
+inorder Leaf = []
+inorder (Node x l r) = inorder l ++ [x] ++ inorder r
 -- main = print (inorder tree1)  -- [3,1,4,0,5,2,6]
 -- main = print (inorder tree2)  -- [5,8,1,0,2]
 -- main = print (inorder tree3)  -- [4,1,2,3]
@@ -152,7 +156,8 @@ inorder = undefined
 --
 -- B2. Высота дерева.
 height :: Tree a -> Int
-height = undefined
+height Leaf = 0
+height (Node _ l r) = if height l > (height r) then 1 + height l else 1 + height r
 -- main = print (height tree1)  -- 3
 -- main = print (height tree2)  -- 4
 -- main = print (height (Leaf :: Tree Int))  -- 0
@@ -168,7 +173,8 @@ height = undefined
 --
 -- B3. Зеркально отрази дерево (на всех уровнях).
 mirror :: Tree a -> Tree a
-mirror = undefined
+mirror Leaf = Leaf
+mirror (Node x l r) = Node x (mirror r) (mirror l)
 -- main = print (mirror tree3)  -- Node 4 (Node 2 (Node 3 Leaf Leaf) (Node 1 Leaf Leaf)) Leaf
 -- main = print (inorder (mirror tree1))  -- [6,2,5,0,4,1,3]
 
@@ -187,7 +193,8 @@ mirror = undefined
 --
 -- C1 (endterm1 #6). Given a binary tree, swap its right and left sub-trees.
 swapSubTree :: Tree a -> Tree a
-swapSubTree = undefined
+swapSubTree Leaf = Leaf
+swapSubTree (Node x l r) = Node x r l
 -- main = print (swapSubTree (Node 99 (Node 3 Leaf Leaf) (Node (-2) Leaf Leaf)))  -- Node 99 (Node (-2) Leaf Leaf) (Node 3 Leaf Leaf)
 -- main = print (swapSubTree (Node 1 (Node 2 (Node 4 Leaf Leaf) (Node 5 Leaf Leaf)) (Node 3 Leaf (Node 6 (Node 7 Leaf Leaf) (Node 8 Leaf Leaf)))))  -- Node 1 (Node 3 Leaf (Node 6 (Node 7 Leaf Leaf) (Node 8 Leaf Leaf))) (Node 2 (Node 4 Leaf Leaf) (Node 5 Leaf Leaf))
 -- main = print (swapSubTree (Node 3 Leaf Leaf))  -- Node 3 Leaf Leaf
@@ -206,7 +213,9 @@ swapSubTree = undefined
 -- C2 (endterm2 #5). Find the left-most node value of a binary tree.
 --   For leaves it should be an error with "tree is empty".
 tr1 :: Tree a -> a
-tr1 = undefined
+tr1 Leaf = error "tree is empty"
+tr1 (Node x Leaf _) = x
+tr1 (Node _ l _) = tr1 l
 -- main = print (tr1 tree1)  -- 3
 -- main = print (tr1 tree2)  -- 5
 -- main = print (tr1 tree3)  -- 4
@@ -221,7 +230,8 @@ tr1 = undefined
 -- C3 (endterm2 #6). You are given a tree and a function.
 --   Apply this function to every node of the tree.
 tr2 :: Tree a -> (a -> a) -> Tree a
-tr2 = undefined
+tr2 Leaf func = Leaf
+tr2 (Node x l r) func = Node (func x) (tr2 l func) (tr2 r func)
 -- main = print (tr2 tree2 (+100))  -- Node 100 (Node 101 (Node 105 Leaf (Node 108 Leaf Leaf)) Leaf) (Node 102 Leaf Leaf)
 -- main = print (tr2 tree2 (*5))  -- Node 0 (Node 5 (Node 25 Leaf (Node 40 Leaf Leaf)) Leaf) (Node 10 Leaf Leaf)
 -- main = print (tr2 tree3 (\x -> (x `mod` 2) + 50))  -- Node 50 Leaf (Node 50 (Node 51 Leaf Leaf) (Node 51 Leaf Leaf))
@@ -239,7 +249,11 @@ tr2 = undefined
 --   integers: the sum of the even values and the sum of the odd values.
 --   Leaf counts as 0.
 evenSumOddSum :: Tree Int -> (Int, Int)
-evenSumOddSum = undefined
+evenSumOddSum Leaf = (0,0)
+evenSumOddSum t = (sum (filter even (xs t)), sum (filter odd (xs t)))
+    where
+        xs Leaf = []
+        xs (Node x l r) = [x] ++ xs l ++ xs r
 -- main = print (evenSumOddSum Leaf)  -- (0,0)
 -- main = print (evenSumOddSum (Node 11 (Node 3 Leaf Leaf) (Node 7 Leaf Leaf)))  -- (0,21)
 -- main = print (evenSumOddSum treeExample1)  -- (18,16)
@@ -262,7 +276,11 @@ evenSumOddSum = undefined
 --   replace the value with 0 if it is greater than n,
 --   retain the original value otherwise.
 replaceNodes :: Int -> Tree Int -> Tree Int
-replaceNodes = undefined
+replaceNodes n Leaf = Leaf
+replaceNodes n (Node x l r)
+    | x `mod` n == 0 = Node (-1) (replaceNodes n l) (replaceNodes n r)
+    | x > n = Node 0 (replaceNodes n l) (replaceNodes n r)
+    | otherwise = Node x (replaceNodes n l) (replaceNodes n r)
 -- main = print (replaceNodes 5 treeExample1)  -- Node (-1) (Node 3 (Node 0 Leaf Leaf) (Node 2 Leaf Leaf)) (Node (-1) (Node 0 Leaf Leaf) (Node 1 Leaf Leaf))
 -- main = print (replaceNodes 5 treeExample2)  -- Node 0 (Node 3 (Node 0 Leaf Leaf) (Node 2 Leaf Leaf)) (Node (-1) (Node (-1) Leaf Leaf) (Node (-1) Leaf Leaf))
 
@@ -301,7 +319,10 @@ tree = Node player1 (Node player2 Leaf (Node player3 Leaf Leaf)) (Node player4 (
 -- C6 (endterm4 #4). Given a binary tree of Player records, extract all players
 --   who belong to a specific Team. Return a list of tuples (player ID, name).
 playersFromTeam :: Team -> Tree Player -> [(Int, String)]
-playersFromTeam = undefined
+playersFromTeam team tree = [ (playerID x, playerName x) | x <- func tree, teamID (playerTeam x) == (teamID team)]
+    where
+        func Leaf = []
+        func (Node x l r) = [x] ++ func l ++ func r
 -- main = print (playersFromTeam team1 tree)  -- [(1,"Alice"),(2,"Bob")]
 -- main = print (playersFromTeam team2 tree)  -- [(3,"Charlie"),(4,"David")]
 -- main = print (playersFromTeam team3 tree)  -- [(5,"Eve"),(6,"Frank")]
@@ -317,7 +338,11 @@ playersFromTeam = undefined
 --   traversing inorder and check if the string is a palindrome.
 --   Leaf is an empty string.
 isPaliTree :: Tree Char -> Bool
-isPaliTree = undefined
+isPaliTree (Node c l r) = pali (inorder (Node c l r))
+    where
+        pali s = if s == (reverse s) then True else False
+        inorder Leaf = ""
+        inorder (Node c l r) = inorder l ++ [c] ++ inorder r
 -- main = print (isPaliTree (Node 'd' (Node 'm' Leaf (Node 'a' Leaf Leaf)) (Node 'a' Leaf (Node 'm' Leaf Leaf))))  -- True
 -- main = print (isPaliTree (Node 'a' (Node 'a' (Node 'b' Leaf Leaf) (Node 'n' Leaf Leaf)) (Node 'n' Leaf (Node 'a' Leaf Leaf))))  -- False
 -- main = print (isPaliTree (Node 'e' (Node 'a' (Node 'r' Leaf Leaf) (Node 'c' Leaf Leaf)) (Node 'a' (Node 'c' Leaf Leaf) (Node 'r' Leaf Leaf))))  -- True
