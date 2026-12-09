@@ -34,7 +34,10 @@ data Direction = North | East | South | West deriving (Show, Eq)
 
 -- A1. Поверни направо (по часовой стрелке): North -> East -> South -> West -> North.
 turnRight :: Direction -> Direction
-turnRight = undefined
+turnRight North = East
+turnRight East = South
+turnRight South = West
+turnRight West = North
 -- main = print (turnRight North)  -- East
 -- main = print (turnRight West)  -- North
 -- main = print (map turnRight [North, East, South, West])  -- [East,South,West,North]
@@ -52,7 +55,8 @@ data Shape = Circle Double | Rect Double Double deriving (Show)
 
 -- A2. Площадь фигуры (круг: pi * r * r, прямоугольник: a * b).
 area :: Shape -> Double
-area = undefined
+area (Circle r) = pi * r * r
+area (Rect a b) = a * b
 -- main = print (area (Rect 2 3))  -- 6.0
 -- main = print (area (Circle 1))  -- 3.141592653589793
 -- main = print (sum (map area [Rect 1 1, Rect 2 2]))  -- 5.0
@@ -67,8 +71,9 @@ area = undefined
 --       safeLast xs  = Just (last xs)
 --
 -- A3. Первый элемент списка, если он есть.
-safeHead :: [Int] -> Maybe Int
-safeHead = undefined
+-- safeHead :: [Int] -> Maybe Int
+-- safeHead [] = Nothing
+-- safeHead list = Just(head list)
 -- main = print (safeHead [7, 8, 9])  -- Just 7
 -- main = print (safeHead [])  -- Nothing
 
@@ -84,7 +89,8 @@ safeHead = undefined
 --
 -- B1. Целочисленное деление, которое не падает на 0.
 safeDiv :: Int -> Int -> Maybe Int
-safeDiv = undefined
+safeDiv _ 0 = Nothing
+safeDiv n d = Just(n `div` d)
 -- main = print (safeDiv 10 3)  -- Just 3
 -- main = print (safeDiv 1 0)  -- Nothing
 
@@ -104,7 +110,12 @@ data Result = Win | Lose | Draw deriving (Show, Eq)
 -- B2. Камень-ножницы-бумага: результат для ПЕРВОГО игрока.
 --   Камень бьёт ножницы, ножницы бьют бумагу, бумага бьёт камень.
 play :: Move -> Move -> Result
-play = undefined
+play m1 m2
+    | m1 == m2 = Draw
+    | m1 == Rock && m2 == Scissors = Win
+    | m1 == Scissors && m2 == Paper = Win
+    | m1 == Paper && m2 == Rock = Win
+    | otherwise = Lose
 -- main = print (play Rock Scissors)  -- Win
 -- main = print (play Rock Paper)  -- Lose
 -- main = print (play Paper Paper)  -- Draw
@@ -119,7 +130,9 @@ play = undefined
 --
 -- B3. Сумма всех Just-значений (Nothing пропускаем).
 sumJust :: [Maybe Int] -> Int
-sumJust = undefined
+sumJust [] = 0
+sumJust (Nothing : xs) = sumJust xs
+sumJust (Just x : xs) = x + sumJust xs
 -- main = print (sumJust [Just 1, Nothing, Just 5])  -- 6
 -- main = print (sumJust [Nothing])  -- 0
 
@@ -143,7 +156,7 @@ sumJust = undefined
 --   но тогда случай "a == b" должен стоять ПЕРВЫМ (через guard в отдельном уравнении):
 --       combineColors a b | a == b = a
 --       combineColors Red Blue = Purple ...
-data Color = Red | Blue | Yellow | Purple | Orange | Green deriving (Show, Eq)
+data Color = Red | Blue | Purple deriving (Show, Eq)
 
 -- C1 (endterm1 #8). Write a function combineColors that takes two colors and
 --   returns the resulting derived color:
@@ -153,7 +166,10 @@ data Color = Red | Blue | Yellow | Purple | Orange | Green deriving (Show, Eq)
 --   If the two colors are the same, return the same color.
 --   If the combination is unsupported, raise an error "Unsupported combo".
 combineColors :: Color -> Color -> Color
-combineColors = undefined
+combineColors c1 c2
+    | c1 == c2 = c1
+    | c1 == Red && c2 == Blue = Purple
+    | otherwise = error "unsupported colors"
 -- main = print (combineColors Red Blue)  -- Purple
 -- main = print (combineColors Blue Red)  -- Purple
 -- main = print (combineColors Yellow Red)  -- Orange
@@ -168,7 +184,8 @@ data Temp = Celsius Double | Fahrenheit Double deriving (Show)
 
 -- C2 (exam-like). Convert a temperature to Celsius.
 toCelsius :: Temp -> Double
-toCelsius = undefined
+toCelsius (Celsius c) = c
+toCelsius (Fahrenheit f) = (f - fromIntegral 32) *  fromIntegral 5 / fromIntegral 9
 -- main = print (toCelsius (Celsius 21.5))  -- 21.5
 -- main = print (toCelsius (Fahrenheit 212))  -- 100.0
 -- main = print (map toCelsius [Fahrenheit 50, Celsius 0])  -- [10.0,0.0]
@@ -188,7 +205,7 @@ data Transaction = Deposit Int | Withdraw Int deriving (Show)
 --   If a withdrawal is bigger than the current balance, raise an error
 --   "Not enough money". Return the final balance.
 balance :: [Transaction] -> Int
-balance = undefined
+balance list = sum [ if  | i <- list ] 
 -- main = print (balance [Deposit 100, Withdraw 30, Deposit 5])  -- 75
 -- main = print (balance [])  -- 0
 -- main = print (balance [Deposit 10, Withdraw 20])  -- error: Not enough money

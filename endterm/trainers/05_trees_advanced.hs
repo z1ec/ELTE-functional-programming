@@ -51,7 +51,8 @@ tree3 = Node 4 Leaf (Node 2 (Node 1 Leaf Leaf) (Node 3 Leaf Leaf))
 --
 -- A1. Значение в корне (у пустого дерева — 0).
 valueOf :: Tree Int -> Int
-valueOf = undefined
+valueOf Leaf = 0
+valueOf (Node x _ _) = x
 -- main = print (valueOf tree1)  -- 0
 -- main = print (valueOf (Node 7 Leaf Leaf))  -- 7
 -- main = print (valueOf Leaf)  -- 0
@@ -66,7 +67,8 @@ valueOf = undefined
 --
 -- A2. Значения узлов, у которых нет детей (слева направо).
 leaves :: Tree a -> [a]
-leaves = undefined
+leaves (Node x Leaf Leaf) = [x]
+leaves (Node _ l r) = leaves l ++ leaves r
 -- main = print (leaves tree1)  -- [3,4,5,6]
 -- main = print (leaves tree3)  -- [1,3]
 
@@ -86,7 +88,9 @@ data Expr = Num Int | Add Expr Expr | Mul Expr Expr deriving (Show)
 
 -- A3. Посчитай значение выражения.
 calc :: Expr -> Int
-calc = undefined
+calc (Num n) = n
+calc (Add a b) = calc a + calc b
+calc (Mul a b) = calc a * calc b
 -- main = print (calc (Add (Num 1) (Mul (Num 2) (Num 3))))  -- 7
 -- main = print (calc (Mul (Add (Num 1) (Num 2)) (Num 4)))  -- 12
 -- main = print (calc (Num 5))  -- 5
@@ -105,7 +109,9 @@ calc = undefined
 --
 -- B1. Значения на уровне n (слева направо).
 atLevel :: Int -> Tree a -> [a]
-atLevel = undefined
+atLevel _ Leaf = []
+atLevel 1 (Node x _ _) = [x]
+atLevel n (Node _ l r) = atLevel (n-1) l ++ atLevel (n-1) r
 -- main = print (atLevel 1 tree1)  -- [0]
 -- main = print (atLevel 3 tree1)  -- [3,4,5,6]
 -- main = print (atLevel 3 tree3)  -- [1,3]
@@ -127,7 +133,11 @@ atLevel = undefined
 --
 -- B2. Вставь число в дерево поиска.
 bstInsert :: Int -> Tree Int -> Tree Int
-bstInsert = undefined
+bstInsert v Leaf = Node v Leaf Leaf
+bstInsert v (Node x l r)
+  | v < x = Node x (bstInsert v l) r
+  | v > x = Node x l (bstInsert v r)
+  | otherwise = Node x l r
 -- main = print (bstInsert 3 (Node 5 Leaf Leaf))  -- Node 5 (Node 3 Leaf Leaf) Leaf
 -- main = print (bstInsert 7 (Node 5 (Node 3 Leaf Leaf) Leaf))  -- Node 5 (Node 3 Leaf Leaf) (Node 7 Leaf Leaf)
 -- main = print (bstInsert 5 (Node 5 Leaf Leaf))  -- Node 5 Leaf Leaf
@@ -140,7 +150,11 @@ bstInsert = undefined
 --
 -- B3. Есть ли число в дереве поиска?
 bstMember :: Int -> Tree Int -> Bool
-bstMember = undefined
+bstMember _ Leaf = False
+bstMember n (Node x l r)
+  | n == x = True
+  | n < x = bstMember n l
+  | otherwise = bstMember n r
 -- main = print (bstMember 7 (Node 5 (Node 3 Leaf Leaf) (Node 7 Leaf Leaf)))  -- True
 -- main = print (bstMember 4 (Node 5 (Node 3 Leaf Leaf) (Node 7 Leaf Leaf)))  -- False
 -- main = print (bstMember 1 Leaf)  -- False
@@ -164,7 +178,12 @@ bstMember = undefined
 --   (left and right). If the sum is negative, set the node's value to -1.
 --   Otherwise, leave the value unchanged. Leaves' value is considered 0.
 changeTree :: Tree Int -> Tree Int
-changeTree = undefined
+changeTree Leaf = Leaf
+changeTree (Node x l r) = Node (valueOf1 l + valueOf1 r + x) l r
+  where
+    valueOf1 Leaf = 0
+    valueOf1 (Node x l r) = x
+
 -- main = print (changeTree Leaf)  -- Leaf
 -- main = print (changeTree (Node 3 Leaf Leaf))  -- Node 3 Leaf Leaf
 -- main = print (changeTree (Node 10 (Node (-5) Leaf Leaf) (Node (-6) Leaf Leaf)))  -- Node (-1) (Node (-5) Leaf Leaf) (Node (-6) Leaf Leaf)
@@ -190,7 +209,12 @@ changeTree = undefined
 --               / \
 --              m   f   ...
 trim :: Tree Integer -> Tree Integer
-trim = undefined
+trim Leaf = Leaf
+trim t = cut 3 t
+  where
+    cut 0 _ = Leaf
+    cut _ Leaf = Leaf
+    cut n (Node x l r) = Node x (cut (n-1) l) (cut (n-1) r)
 -- main = print (trim (Node 1 (Node 2 (Node 4 Leaf Leaf) (Node 5 (Node 7 Leaf Leaf) Leaf)) (Node 3 (Node 6 (Node 8 (Node 9 Leaf Leaf) Leaf) Leaf) Leaf)))  -- Node 1 (Node 2 (Node 4 Leaf Leaf) (Node 5 Leaf Leaf)) (Node 3 (Node 6 Leaf Leaf) Leaf)
 -- main = print (trim (Node 1 (Node 2 (Node 4 Leaf Leaf) (Node 5 Leaf Leaf)) (Node 3 (Node 6 Leaf Leaf) Leaf)))  -- Node 1 (Node 2 (Node 4 Leaf Leaf) (Node 5 Leaf Leaf)) (Node 3 (Node 6 Leaf Leaf) Leaf)
 -- main = print (trim (Node 1 (Node 2 Leaf Leaf) (Node 3 Leaf Leaf)))  -- Node 1 (Node 2 Leaf Leaf) (Node 3 Leaf Leaf)
@@ -206,7 +230,9 @@ trim = undefined
 --
 -- C3 (exam-like). Convert an Expr into a string with parentheses.
 showExpr :: Expr -> String
-showExpr = undefined
+showExpr (Num n) = show n
+showExpr (Add a b) = "(" ++ showExpr a ++ "+" ++ showExpr b ++ ")"
+showExpr (Mul a b) = "(" ++ showExpr a ++ "*" ++ showExpr b ++ ")"
 -- main = print (showExpr (Add (Num 1) (Mul (Num 2) (Num 3))))  -- "(1+(2*3))"
 -- main = print (showExpr (Num 42))  -- "42"
 
