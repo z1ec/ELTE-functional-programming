@@ -1,6 +1,6 @@
 {-# LANGUAGE ParallelListComp #-}
 
-main :: IO ()
+-- main :: IO ()
 
 data Team = Team {teamName :: String, teamID :: Int} deriving (Show)
 
@@ -64,7 +64,8 @@ Parallel list comprehension must be used.
 Non-parallel solutions are also accepted but then max is 8 points.
 -}
 
---dotProd :: [Int] -> [Int] -> Int
+dotProd :: [Int] -> [Int] -> Int
+dotProd list1 list2 = sum [ a * b| a <- list1 | b <- list2 ]
 
 --main = print $ dotProd [1, 2, 3] [4, 5, 6] -- 32
 --main = print $ dotProd [-1, -2, -3] [4, -5, 6] -- -12
@@ -85,7 +86,8 @@ Parallel list comprehension must be used.
 Non-parallel solutions are also accepted but then max is 8 points.
 -}
 
---lightStates :: String -> String -> [String]
+lightStates :: String -> String -> [String]
+lightStates s1 s2 = [ if e1 == '1' && e2 == '1' then "On" else "Off" | e1 <- s1 | e2 <- s2]
 
 --main = print $ lightStates "1100" "1010" -- ["On", "Off", "Off", "Off"]
 --main = print $ lightStates "1111" "1111" -- ["On", "On", "On", "On"]
@@ -101,7 +103,10 @@ A student fails a course if the grade is lower than 60.
 Return a list of Student name and their failing scores.
 -}
 
---failingStudents :: [Student] -> [(String, [Int])]
+-- student1 = Student {neptunID = 101, studentName = "Alice", uni = univ1, grades = [85, 90, 78]}
+
+failingStudents :: [Student] -> [(String, [Int])]
+failingStudents list = [(studentName student, [ g | g <- (grades student), g < 60]) | student <- list, any (<60) (grades student) ]
 
 --main = print $ failingStudents [student1, student2, student7, student4, student8, student6] 
    -- [("Charlie1",[59]),("Eve1",[9,8])]
@@ -125,7 +130,41 @@ e. Calculate the total score of a player. - 5pts
 f. Put together, finding players with top scores. - 5pts
 -}
 
---topScorersInTeam :: Team -> [Player] -> [Player]
+
+-- team0 = Team {teamName = "Team D", teamID = 0}
+-- player1 = Player {playerID = 1, playerName = "Alice", playerTeam = team1, playerScores = [10, 20, 30]}
+
+
+
+
+
+
+topScorersInTeam :: Team -> [Player] -> [Player]
+topScorersInTeam team list
+  | null players = []
+  | otherwise    = selectTop (highestScore players) players
+  where
+    players = filterByTeam team list
+
+
+filterByTeam :: Team -> [Player] -> [Player]
+filterByTeam team list = [ player | player <- list, teamName (playerTeam player) == (teamName team)]
+
+
+highestScore :: [Player] -> Int
+highestScore list = maximum [ totalScore player | player <- list]
+
+
+selectTop :: Int -> [Player] -> [Player]
+selectTop best list = [ player | player <- list, totalScore player == best ]
+
+
+totalScore :: Player -> Int
+totalScore player = sum (playerScores player)
+
+
+
+          
 
 --main = print (topScorersInTeam team1 [player1, player2, player3, player4, player5, player6]) 
      -- [Player {playerID = 2, playerName = "Bob", playerTeam = Team {teamName = "Team A", teamID = 1}, playerScores = [15,25,35]}]
@@ -180,7 +219,12 @@ Replace the value with 0 if it is greater than n.
 Retain the original value otherwise.
 -}
 
---replaceNodes :: Int -> Tree Int -> Tree Int
+replaceNodes :: Int -> Tree Int -> Tree Int
+replaceNodes _ Leaf = Leaf
+replaceNodes n (Node x l r)
+     | mod x n == 0 = Node (-1) (replaceNodes n l) (replaceNodes n r)
+     | x > n = Node 0 (replaceNodes n l) (replaceNodes n r)
+     | otherwise = Node x (replaceNodes n l) (replaceNodes n r)
 
 --main = print $ replaceNodes 5 treeExample1
 -- Node (-1) (Node 3 (Node 0 Leaf Leaf) (Node 2 Leaf Leaf)) (Node (-1) (Node 0 Leaf Leaf) (Node 1 Leaf Leaf))
@@ -198,6 +242,12 @@ If his grades > 90, add the sentence: "I am a very good student.".
 -}
 
 -- Implementing the Show instance for Student
+
+-- student1 = Student {neptunID = 101, studentName = "Alice", uni = univ1, grades = [85, 90, 78]}
+
+instance Show Student where
+     show student = "I am " ++ (studentName student) ++ " from " ++ (uniName (uni student)) ++ ". My average score is " ++ show (fromIntegral (sum (grades student)) / fromIntegral (length (grades student))) ++ if (fromIntegral (sum (grades student)) / fromIntegral (length (grades student))) > 90 then "I am a very good student." else ""
+
 
 --main = print Student {neptunID = 106, studentName = "Frank", uni = univ3, grades = [95, 99, 84]} 
    -- I am Frank from University C. My average score is 92.66666666666667. I am a very good student.
@@ -237,10 +287,16 @@ data Customer = Customer {
 
 -- Implementing the Eq instance for Product
 
+instance Eq Product where
+     p1 == p2 = (productName p1) == (productName p2) && (price p1) == (price p1) && (quantity p1) == (quantity p2)
+
 --main = print (product1 == product2)  -- Expected output: False
 --main = print (product1 == product1)  -- Expected output: True
 
 -- Implementing the Eq instance for Customer
+
+instance Eq Customer where
+     (Customer a b c) == (Customer d e f) = a == d && b == e && c == f
 
 --main = print (customer1 == customer2)  -- Expected output: False
 --main = print (customer1 == customer3)  -- Expected output: True
