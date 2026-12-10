@@ -30,21 +30,20 @@ data Courier = Courier {courierID :: Int, courierName :: String, depot :: Depot,
 
 data Order = Order {orderID :: Int, orderTitle :: String, orderZone :: Zone, weights :: [Int]} deriving (Show)
 
-depot1 = Depot {depotName = "Central Hub", depotID = 1}
-depot2 = Depot {depotName = "East Hub", depotID = 2}
-depot3 = Depot {depotName = "West Hub", depotID = 3}
 
-zone1 = Zone {zoneName = "Downtown", zoneID = 101}
-zone2 = Zone {zoneName = "Suburbs", zoneID = 102}
-zone3 = Zone {zoneName = "Harbor", zoneID = 103}
+
 
 courier1 = Courier {courierID = 1, courierName = "Anna", depot = depot1, loads = [12, 28, 10]}
 courier2 = Courier {courierID = 2, courierName = "Bela", depot = depot1, loads = [15, 20, 25]}
 courier3 = Courier {courierID = 3, courierName = "Clara", depot = depot2, loads = [30, 10, 30]}
 courier4 = Courier {courierID = 4, courierName = "Daniel", depot = depot2, loads = [20, 20, 20]}
 
-couriersList :: [Courier]
-couriersList = [courier1, courier2, courier3, courier4]
+depot1 = Depot {depotName = "Central Hub", depotID = 1}
+depot2 = Depot {depotName = "East Hub", depotID = 2}
+depot3 = Depot {depotName = "West Hub", depotID = 3}
+
+
+
 
 order1 = Order {orderID = 2001, orderTitle = "Books", orderZone = zone1, weights = [3, 5, 2]}
 order2 = Order {orderID = 2002, orderTitle = "Monitor", orderZone = zone1, weights = [8, 4]}
@@ -53,8 +52,18 @@ order4 = Order {orderID = 2004, orderTitle = "Tools", orderZone = zone3, weights
 order5 = Order {orderID = 2005, orderTitle = "Coffee", orderZone = zone3, weights = [2, 2, 2]}
 order6 = Order {orderID = 2006, orderTitle = "Chair", orderZone = zone1, weights = [12, 8]}
 
+zone1 = Zone {zoneName = "Downtown", zoneID = 101}
+zone2 = Zone {zoneName = "Suburbs", zoneID = 102}
+zone3 = Zone {zoneName = "Harbor", zoneID = 103}
+
+
+
+
 ordersList :: [Order]
 ordersList = [order1, order2, order3, order4, order5, order6]
+
+couriersList :: [Courier]
+couriersList = [courier1, courier2, courier3, courier4]
 
 -----------------------------------------------------------
 
@@ -70,7 +79,8 @@ Parallel list comprehension must be used.
 Non-parallel solutions are also accepted, for max 8 points.
 -}
 
---dispatchDecisions :: [String] -> [Int] -> [String]
+dispatchDecisions :: [String] -> [Int] -> [String]
+dispatchDecisions list numbers = [ if l == "Urgent" && n <= 20 then "Express" else (if l == "Urgent" && n > 20 then "Priority" else (if l == "Normal" && n <= 50 then "Standart" else "Hold")) | l <- list | n <- numbers]
 
 -- main = print (dispatchDecisions ["Urgent","Urgent","Normal","Normal"] [10,35,50,80])  -- ["Express","Priority","Standard","Hold"]
 -- main = print (dispatchDecisions ["Urgent","Normal","Urgent"] [20,51])                 -- ["Express","Hold"]
@@ -84,7 +94,8 @@ a list of (zoneName, orderCount) pairs showing how many orders belong to each zo
 Include all given zones in the same order, even if the count is 0.
 -}
 
---ordersByZone :: [Order] -> [Zone] -> [(String, Int)]
+ordersByZone :: [Order] -> [Zone] -> [(String, Int)]
+ordersByZone orders zones = [ (zoneName z, (length [ o | o<-orders, orderZone o == z])) | z<-zones]
 
 -- main = print (ordersByZone ordersList [zone1, zone2, zone3])        -- [("Downtown",3),("Suburbs",1),("Harbor",2)]
 -- main = print (ordersByZone [order1, order4] [zone1, zone2, zone3])  -- [("Downtown",1),("Suburbs",0),("Harbor",1)]
@@ -97,10 +108,11 @@ Write a function that takes a Depot and a list of Couriers, and returns the name
 of all couriers who belong to that depot and have at least one load strictly greater than 25 kg.
 -}
 
---heavyCouriers :: Depot -> [Courier] -> [String]
+heavyCouriers :: Depot -> [Courier] -> [String]
+heavyCouriers dep list = [courierName courier | courier <- list, depot courier == dep, (maximum (loads courier)) > 25]
 
 -- main = print (heavyCouriers depot1 couriersList)  -- ["Anna"]
--- main = print (heavyCouriers depot2 couriersList)  -- ["Clara"]
+-- main = print (heavyCouriers depot2 couriersList)  -- ["Clara"]s
 -- main = print (heavyCouriers depot3 couriersList)  -- []
 -- main = print (heavyCouriers depot1 [])            -- []
 
@@ -113,9 +125,11 @@ This task has two parts (5 points each):
      the couriers who belong to that depot.
 -}
 
---totalLoad :: Courier -> Int
+totalLoad :: Courier -> Int
+totalLoad courier = sum (loads courier)
 
---couriersAtDepot :: Depot -> [Courier] -> [Courier]
+couriersAtDepot :: Depot -> [Courier] -> [Courier]
+couriersAtDepot dep list = [ courier | courier <- list, depot courier == dep ]
 
 -- main = print (totalLoad courier1)                                     -- 50
 -- main = print (totalLoad courier3)                                     -- 70
@@ -133,7 +147,8 @@ and a list of Couriers, and returns a pair (depotName, averageTotalLoad):
 If no couriers belong to the depot, return 0.0 as the average.
 -}
 
---depotAverageLoad :: Depot -> [Courier] -> (String, Double)
+depotAverageLoad :: Depot -> [Courier] -> (String, Double)
+depotAverageLoad dep list = (depotName dep, if length (couriersAtDepot dep list) == 0 then 0.0 else fromIntegral (sum [totalLoad courier | courier <- list, depot courier == dep]) / fromIntegral (length (couriersAtDepot dep list)))
 
 -- main = print (depotAverageLoad depot1 couriersList)  -- ("Central Hub",55.0)
 -- main = print (depotAverageLoad depot2 couriersList)  -- ("East Hub",65.0)
@@ -164,7 +179,12 @@ on odd levels. The root is on level 1 (odd), its children on level 2 (even),
 their children on level 3 (odd), and so on. Leaf contributes 0.
 -}
 
---sumOddLevels :: Tree Int -> Int
+sumOddLevels :: Tree Int -> Int
+sumOddLevels t = func 1 t
+  where
+    func lvl Leaf = 0
+    func lvl (Node x l r) = if lvl `mod` 2 /= 0 then x + func (lvl + 1) l + func (lvl + 1) r else func (lvl + 1) l + func (lvl + 1) r
+    
 
 -- main = print (sumOddLevels mTree1)              -- 17
 -- main = print (sumOddLevels mTree2)              -- 24
@@ -179,7 +199,9 @@ where the left and right subtrees are swapped at every level and every node's li
 replaced by the sum of its elements (an empty list becomes 0).
 -}
 
---mirrorSums :: Tree [Int] -> Tree Int
+mirrorSums :: Tree [Int] -> Tree Int
+mirrorSums Leaf = Leaf
+mirrorSums (Node list l r) = Node (sum list) (mirrorSums r) (mirrorSums l)
 
 -- main = print (mirrorSums (Node [1,2,3] (Node [10,5] Leaf Leaf) (Node [4] Leaf (Node [2,7] Leaf Leaf))))  -- Node 6 (Node 4 (Node 9 Leaf Leaf) Leaf) (Node 15 Leaf Leaf)
 -- main = print (mirrorSums (Node [] Leaf Leaf))                                                            -- Node 0 Leaf Leaf
@@ -195,7 +217,12 @@ Given a limit n and a tree of integers, update each node as follows:
 Apply this recursively to both subtrees. Leaf stays Leaf (and has sum 0).
 -}
 
---markUnbalanced :: Int -> Tree Int -> Tree Int
+markUnbalanced :: Int -> Tree Int -> Tree Int
+markUnbalanced _ Leaf = Leaf
+markUnbalanced n (Node x l r) = if abs (func l - func r) > n then Node (-1) (markUnbalanced n l) (markUnbalanced n r) else Node x (markUnbalanced n l) (markUnbalanced n r)
+  where
+    func Leaf = 0
+    func (Node x l r) = x + (func l) + (func r)
 
 -- main = print (markUnbalanced 5 mTree2)  -- Node (-1) (Node (-1) (Node 1 Leaf Leaf) (Node 9 Leaf Leaf)) (Node 2 (Node 3 Leaf Leaf) (Node 1 Leaf Leaf))
 -- main = print (markUnbalanced 1 mTree2)  -- Node (-1) (Node (-1) (Node 1 Leaf Leaf) (Node 9 Leaf Leaf)) (Node (-1) (Node 3 Leaf Leaf) (Node 1 Leaf Leaf))
