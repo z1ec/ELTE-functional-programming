@@ -39,7 +39,8 @@ student6 = Student {neptunID = 106, studentName = "Frank", uni = univ3, grades =
 -- Parallel list comprehension must be used.
 -- Non-parallel solutions are also accepted but then max is 8 points.
 
---applyFunction :: (Int -> Int -> Int) -> [Int] -> [Int] -> [(Int, Int, Int)]
+applyFunction :: (Int -> Int -> Int) -> [Int] -> [Int] -> [(Int, Int, Int)]
+applyFunction func list1 list2 = [ (x, y, func x y) | x <- list1 | y <- list2]
 
 --main = print $ applyFunction (\x y -> x^2 + 2*x*y + y^2) [4,5,6] [1,2,3] 
 -- [(4,1,25), (5,2,49), (6,3,81)]
@@ -57,7 +58,8 @@ student6 = Student {neptunID = 106, studentName = "Frank", uni = univ3, grades =
 -- divisible by 3 with the ones divisible by 5.
 -- Non-parallel solutions are also accepted but then max is 8 points.
 
---gen2 :: Int -> [(Int, Int)]
+gen2 :: Int -> [(Int, Int)]
+gen2 n = take n [ (a, b) | a<-[1..], mod a 3 == 0 | b<-[1..], mod b 5 == 0]
 
 --main = print (gen2 0) -- []
 --main = print (gen2 3) -- [(3,5),(6,10),(9,15)]
@@ -72,7 +74,11 @@ student6 = Student {neptunID = 106, studentName = "Frank", uni = univ3, grades =
 -- and the university's id matches the given number, 
 -- increase the student's neptunID by 100.
 
---rec1 :: Student -> Char -> Int -> Student
+-- student1 = Student {neptunID = 101, studentName = "Alice", uni = univ1, grades = [85, 90, 78]}
+-- univ1 = Univ {uniName = "University A", uniID = 1}
+
+rec1 :: Student -> Char -> Int -> Student
+rec1 student c id = if ((elem c (studentName student)) && id == uniID (uni student)) then student {neptunID = ((neptunID student) + 100)} else student
 
 --main = print $ rec1 student1 'c' 1
 -- Student {neptunID = 201, studentName = "Alice", uni = Univ {uniName = "University A", uniID = 1}, grades = [85,90,78]}
@@ -95,15 +101,20 @@ student6 = Student {neptunID = 106, studentName = "Frank", uni = univ3, grades =
    --     2. The average grade of the students attending that university.
 -- If no students are enrolled in the university, the average grade should be 0.0.
 
+-- student1 = Student {neptunID = 101, studentName = "Alice", uni = univ1, grades = [85, 90, 78]}
+-- univ1 = Univ {uniName = "University A", uniID = 1}
+
 -- Part 1
---studentsAvg :: [Student] -> Double
+studentsAvg :: [Student] -> Double
+studentsAvg list = if (length list == 0) then 0.0 else (fromIntegral (sum [ sum (grades student) | student <- list]) ) / (fromIntegral (length (concat [ grades student | student <- list ])))
 
 --main = print $ studentsAvg [] -- 0.0
 --main = print $ studentsAvg [student1] -- 84.33333333333333
 --main = print $ studentsAvg [student2, student4, student5] -- 86.55555555555556
 
 -- Part 2
---averageGradeForUniversity :: Univ -> [Student] -> (String, Double)
+averageGradeForUniversity :: Univ -> [Student] -> (String, Double)
+averageGradeForUniversity uni1 list = (uniName uni1, if (length [student | student <- list, (uni student == uni1)] == 0) then 0.0 else (fromIntegral (sum [ sum (grades student) | student <- list, (uni student == uni1)]) ) / (fromIntegral (length (concat [ grades student | student <- list, (uni student == uni1)]))))
 
 --main = print $ averageGradeForUniversity univ1 [] 
 -- ("University A", 0.0)
@@ -151,7 +162,10 @@ tree3 = Node 4
 -- Find the left-most node value of a binary tree.
 -- For leaves should be error with "tree is empty".
 
---tr1 :: Tree a -> a
+tr1 :: Tree a -> a
+tr1 Leaf = error "tree is empty"
+tr1 (Node x Leaf _) = x
+tr1 (Node x l _) = tr1 l
 
 --main = print $ tr1 tree1 -- 3
 --main = print $ tr1 tree2 -- 5
@@ -165,7 +179,9 @@ tree3 = Node 4
 -- You are given a tree and a function.
 -- Apply this function to every node of the tree.
 
---tr2 :: Tree a -> (a -> a) -> Tree a
+tr2 :: Tree a -> (a -> a) -> Tree a
+tr2 Leaf func = Leaf
+tr2 (Node x l r) func = Node (func x) (tr2 l func) (tr2 r func)
 
 --main = print $ tr2 tree2 (+100) 
 -- Node 100 (Node 101 (Node 105 Leaf (Node 108 Leaf Leaf)) Leaf) (Node 102 Leaf Leaf)
@@ -191,7 +207,12 @@ tree3 = Node 4
 --     /  \      ->    /  \
 --    -5  -3         -5   -3
 
---changeTree :: Tree Int -> Tree Int
+changeTree :: Tree Int -> Tree Int
+changeTree Leaf = Leaf
+changeTree (Node x l r) = if (get l + (get r)) < 0 then Node (-1) (changeTree l) (changeTree r) else Node x (changeTree l) (changeTree r)
+    where 
+        get Leaf = 0
+        get (Node x _ _) = x
 
 --main = print $ changeTree Leaf -- Leaf
 --main = print $ changeTree (Node 3 Leaf Leaf) -- Node 3 Leaf Leaf
@@ -214,6 +235,12 @@ tree3 = Node 4
 -- Two binary search trees are equal if they have exactly the same node values.
 
 -- instancing for eq 
+
+instance Eq (Tree Int) where
+    t3 == t4 = (sum t3) == (sum t4)
+        where
+            sum Leaf = 0
+            sum (Node x l r) = x + (sum l) + (sum r)
 
 tree00,tree11,tree22,tree33:: Tree Int
 tree00 = Node 10 (Node 5 (Node 3 Leaf Leaf) (Node 7 Leaf Leaf)) (Node 15 (Node 12 (Node 11 Leaf Leaf) Leaf) (Node 20 Leaf Leaf))
@@ -240,6 +267,10 @@ tree33 = Node 10 (Node 5 (Node 3 Leaf Leaf) (Node 7 Leaf Leaf)) (Node 12 (Node 1
 data Sport a = Football a | Voleyball a | Basketball a 
 
 -- instancing for show 
+instance Show a => Show (Sport a) where
+    show (Football a) = "Footbal: " ++ (show a)
+    show (Voleyball a) = "Voleyball: " ++ (show a)
+    show (Basketball a) = "Basketball: " ++ (show a)
 
 --main = print $ Football "Played by 22" -- Football: "Played by 22"
 --main = print $ Basketball 5 -- Basketball: 5
