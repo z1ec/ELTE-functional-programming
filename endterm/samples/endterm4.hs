@@ -40,7 +40,8 @@ player8 = Player {playerID = 8, playerName = "Peter", playerTeam = team2, player
 --Example:
 --    gen1 3 = [('A','a'),('B','b'),('C','c')]
 
---gen1 :: Int -> [(Char, Char)]
+gen1 :: Int -> [(Char, Char)]
+gen1 n = take n [ (a, b) | a <- ['A'..'Z'] | b <- ['a'..'z']]
 
 --main = print (gen1 0) -- []
 --main = print (gen1 3) -- [('A','a'),('B','b'),('C','c')]
@@ -55,7 +56,8 @@ player8 = Player {playerID = 8, playerName = "Peter", playerTeam = team2, player
 --Parallel list comprehension must be used.
 --Non-parallel solutions are also accepted but then max is 8 points.
 
---shiftPoints :: [(Int, Int)] -> [(Int, Int)] -> [(Int, Int)]
+shiftPoints :: [(Int, Int)] -> [(Int, Int)] -> [(Int, Int)]
+shiftPoints list1 list2 = [(x + dx, y + dy) | (x, y) <- list1 | (dx, dy) <- list2]
 
 --main = print $ shiftPoints [(1, 2), (3, 4), (5, 6)] [(1, 1), (2, 2), (3, 3)] 
    -- Expected output: [(2, 3), (5, 6), (8, 9)]
@@ -74,7 +76,12 @@ player8 = Player {playerID = 8, playerName = "Peter", playerTeam = team2, player
 --Giving a list of players, find the team with the top total score.
 --Return the id of the top team.
 
---topTeam :: [Player] -> Int
+topTeam :: [Player] -> Int
+topTeam [] = error "No Team!"
+topTeam list = snd (maximum [ (teamScore list (playerTeam player), teamID (playerTeam player) ) | player <- list ])
+
+teamScore :: [Player] -> Team -> Int
+teamScore list team = sum [ if teamID (playerTeam player) == (teamID team) then sum (playerScores player) else 0 | player <- list]
 
 --main = print $ topTeam [player1, player2, player3, player4, player5, player6] -- 3
 --main = print $ topTeam [player1, player2, player3, player4] -- 2
@@ -100,7 +107,9 @@ tree = Node player1
                   (Node player5 Leaf Leaf)
                   (Node player6 Leaf Leaf))
 
---playersFromTeam :: Team -> Tree Player -> [(Int, String)]
+playersFromTeam :: Team -> Tree Player -> [(Int, String)]
+playersFromTeam _ Leaf = []
+playersFromTeam team (Node player l r) = if teamID (playerTeam player) == (teamID team) then [(playerID player, playerName player)] ++ playersFromTeam team l ++ playersFromTeam team r else [] ++ playersFromTeam team l ++ playersFromTeam team r
 
 --main = print (playersFromTeam team1 tree) -- [(1,"Alice"),(2,"Bob")]
 --main = print (playersFromTeam team2 tree) -- [(3,"Charlie"),(4,"David")]
@@ -133,7 +142,11 @@ tree = Node player1
 --     /   / \
 --    d   e   c
 
---trim :: Tree Integer -> Tree Integer
+trim :: Tree Integer -> Tree Integer
+trim t = func 3 t
+  where
+    func _ Leaf = Leaf
+    func n (Node x l r) = if n > 0 then Node x (func (n-1) l) (func (n-1) r) else Leaf
 
 --main = print $ trim (Node 1 (Node 2 (Node 4 Leaf Leaf) (Node 5 (Node 7 Leaf Leaf) Leaf))(Node 3(Node 6(Node 8(Node 9 Leaf Leaf) Leaf) Leaf) Leaf))
 --     -- Expected output: Node 1 (Node 2 (Node 4 Leaf Leaf) (Node 5 Leaf Leaf)) (Node 3 (Node 6 Leaf Leaf) Leaf)
@@ -163,7 +176,11 @@ tree = Node player1
 --      / \   / \
 --      L  L  L  L
 
---isPaliTree :: Tree Char -> Bool
+isPaliTree :: Tree Char -> Bool
+isPaliTree t = func t == reverse (func t)
+  where
+    func Leaf = ""
+    func (Node c l r) = func l ++ [c] ++ func r
 
 --main = print $ isPaliTree (Node 'd' (Node 'm' Leaf (Node 'a' Leaf Leaf)) (Node 'a' Leaf (Node 'm' Leaf Leaf))) -- True
 --main = print $ isPaliTree (Node 'a' (Node 'a' (Node 'b' Leaf Leaf) (Node 'n' Leaf Leaf)) (Node 'n' Leaf (Node 'a' Leaf Leaf))) -- False
@@ -184,8 +201,13 @@ tree = Node player1
 -- using the format described above.
 
 -- writing BTree
+data Btree a = Bnode (Btree a) a (Btree a) | BLeaf a
 
 -- instancing show
+
+instance Show a => Show (Btree a) where
+  show (BLeaf x) = "Leaf: " ++ show x
+  show (Bnode l x r) = "Node: (" ++ show l ++ ") -> " ++ show x ++ " -> (" ++ show r ++ ")"
 
 --t1, t2 :: BTree Int
 --t1 = BNode (BNode (BLeaf 1) 2 (BLeaf 3)) 4 (BLeaf 5)
@@ -209,6 +231,13 @@ tree = Node player1
 
 -- instancing show for players
 
+instance Show Player where
+  show p = "I am " ++ playerName p ++ " from " ++ teamName (playerTeam p)
+           ++ ", my average score is " ++ show avg ++ " which is " ++ grade
+    where
+      avg = fromIntegral (sum (playerScores p)) / fromIntegral (length (playerScores p)) :: Double
+      grade = if avg < 20 then "bad" else "quite good"
+
 --main = print player1
 -- I am Alice from Team A. My average score is 20.0, which is quite good
 --main = print [player1, player2, player3]
@@ -226,12 +255,24 @@ tree = Node player1
 --Part 2 - Write an instance Eq to determine whether two teams are equal. 
 --Two teams are equal if they have the same id and name.
 
+
+-- team0 = Team {teamName = "Team C", teamID = 3}
+
+-- player1 = Player {playerID = 1, playerName = "Alice", playerTeam = team1, playerScores = [10, 20, 30]}
+
+
 -- Part 1: Eq instancing for players
+
+instance Eq Player where
+  p1 == p2 = (teamID (playerTeam p1)) == (teamID (playerTeam p2)) && (sum (playerScores p1)) == (sum (playerScores p2))
 
 --main = print $ player1 == player2    -- False
 --main = print $ player3 == player7    -- True
 
 -- Part 2: Eq instance for Student
+
+instance Eq Team where
+  t1 == t2 = (teamName t1 == (teamName t2)) && (teamID t1 == (teamID t2))
 
 --main = print $ team3 == team0    -- True
 --main = print $ team1 == team2    -- False
