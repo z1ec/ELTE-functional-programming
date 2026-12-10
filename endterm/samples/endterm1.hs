@@ -60,7 +60,8 @@ Parallel list comprehension must be used.
 Non-parallel solutions are also accepted but then max is 8 points.
 -}
 
---mulAdA :: [Int] -> [Int] -> [Int] -> [Int]
+mulAdA :: [Int] -> [Int] -> [Int] -> [Int]
+mulAdA listA listB listC = [ b*c+a | a<-listA | b<-listB | c<-listC ]
 
 --main = print $ mulAdA [1, 2, 3] [4, 5, 6] [7, 8, 9]    -- [29,42,57]
 --main = print $ mulAdA [1, 0, 3] [4, 0, 6] [7, 8, 0]    -- [29,0,3]
@@ -80,7 +81,8 @@ Parallel list comprehension must be used.
 Non-parallel solutions are also accepted but then max is 8 points.
 -}
 
---elementWise :: [Double] -> [Double] -> ([Double], [Double])
+elementWise :: [Double] -> [Double] -> ([Double], [Double])
+elementWise list1 list2 = ([ a*b | a<-list1 | b<-list2],[ a/b | a<-list1 | b<-list2, b /= 0])
 
 --main = print (elementWise [1.0, 2.0, 3.0] [4.0, 5.0, 6.0])
   -- ([4.0, 10.0, 18.0], [0.25, 0.4, 0.5])
@@ -108,7 +110,8 @@ processTuples [(1, True), (2, False), (6,false)] [(3,True), (4,True), (5,False)]
         Result = 4 + -2 + 1 = 3
 -}
 
---processTuples :: [(Int,Bool)] -> [(Int, Bool)] -> Int
+processTuples :: [(Int,Bool)] -> [(Int, Bool)] -> Int
+processTuples list1 list2 = sum [ if b1 && b2 then a + b else a - b | (a, b1) <- list1 | (b, b2) <- list2 ]
 
 --main = print $ processTuples [(1, True), (2, False), (6,False)] [(3,True), (4,True), (5,False)] -- 3
 --main = print $ processTuples [(4, True), (7, True), (1, False)] [(2, True), (5, False), (3, True)] -- 6
@@ -131,7 +134,8 @@ uni1 "ELTE" [student1, student2, student3] ->
   student3 remains unchanged.
 -}
 
---renameUniversity :: Univ -> String -> [Student] -> [Student]
+renameUniversity :: Univ -> String -> [Student] -> [Student]
+renameUniversity univ name list = [ if uni student == univ then student {uni = (univ {uniName = name})} else student  | student <- list]
 
 --main = print $ renameUniversity univ3 "Corvinus" [student6]
 -- [Student {neptunID = 106, studentName = "Frank", uni = Univ {uniName = "Corvinus", uniID = 3}, grades = [85,89,84]}]
@@ -153,9 +157,12 @@ Write a function that lists all students who have at least one grade
 greater than 90. Write the names of these students.
 -}
 
+--student1 = Student {neptunID = 101, studentName = "Alice", uni = univ1, grades = [85, 90, 78]}
+
 students = [student1, student2, student3, student4, student5, student6]
 
---outstandingStudents :: [Student] -> [String]
+outstandingStudents :: [Student] -> [String]
+outstandingStudents list = [ studentName student | student<-list, any (>90) (grades student)]
 
 --main = print(outstandingStudents students) -- ["Bob","David"]
 
@@ -177,7 +184,9 @@ data Tree a = Node a (Tree a) (Tree a)
             | Leaf
             deriving (Show)
 
---swapSubTree :: Tree a -> Tree a
+swapSubTree :: Tree a -> Tree a
+swapSubTree Leaf = Leaf
+swapSubTree (Node x l r) = Node x r l
 
 --main = print $ swapSubTree (Node 99 (Node 3 Leaf Leaf) (Node (-2) Leaf Leaf))
 -- Node 99 (Node (-2) Leaf Leaf) (Node 3 Leaf Leaf)
@@ -222,7 +231,9 @@ with parentheses to denote the order of operations.
 
 data ExpressionTree a = Operand a | Operator a (ExpressionTree a) (ExpressionTree a) deriving (Show)
 
---evaluate :: ExpressionTree String -> String
+evaluate :: ExpressionTree String -> String
+evaluate (Operand x) = x
+evaluate (Operator op l r) = "(" ++ evaluate l ++ op ++ evaluate r ++ ")"
 
 --main = print $ evaluate (Operator "+" (Operator "*" (Operand "10") (Operand "9")) (Operator "*" (Operator "-" (Operand "3") (Operand "4")) (Operand "5"))) 
    -- "((10*9)+((3-4)*5))"
@@ -252,7 +263,12 @@ If the combination is unsupported, print an error "Unsupported combo".
 data Color = Red | Blue | Yellow | Purple | Orange | Green
     deriving (Show, Eq)
 
---combineColors :: Color -> Color -> Color
+combineColors :: Color -> Color -> Color
+combineColors a b
+  | a == Red && b == Blue = Purple
+  | otherwise = error "Unsupported combo"
+
+
 
 --main = print $ combineColors Red Blue -- Purple
 --main = print $ combineColors Blue Red -- Purple
@@ -275,6 +291,9 @@ Ex: Team {teamName = "Team A", teamID = 1}
 
 -- instancing show for players
 
+instance Show Player where
+  show p = "Player {ID: " ++ show (playerID p) ++ ", Name: " ++ show (playerName p) ++ ", Team: \"" ++ show (playerTeam p) ++ "\", Scores: " ++ show (playerScores p) ++ "}"
+
 --main = print [player1, player2]
 -- [Player {ID: 1, Name: "Alice", Team: "playerTeam = Team {teamName = "Team A", teamID = 1}", Scores: [10,20,30]},
 --  Player {ID: 2, Name: "Bob", Team: "playerTeam = Team {teamName = "Team A", teamID = 1}", Scores: [15,25,35]}]
@@ -283,6 +302,10 @@ Ex: Team {teamName = "Team A", teamID = 1}
 
 
 -- instancing show for teams
+
+instance Show Team where
+  show t = "playerTeam = Team {teamName = " ++ show (teamName t) ++ ", teamID = " ++ show (teamID t) ++ "}"
+
 
 --main = print [team1, team2, team3]
 -- [playerTeam = Team {teamName = "Team A", teamID = 1},
@@ -302,6 +325,13 @@ total score and came from different teams.
 
 -- instancing eq for players
  
+--player1 = Player {playerID = 1, playerName = "Alice", playerTeam = team1, playerScores = [10, 20, 30]}
+--team1 = Team {teamName = "Team A", teamID = 1}
+
+
+instance Eq Player where
+  p1 == p2 = sum (playerScores p1) == sum (playerScores p2) && teamID (playerTeam p1) /= teamID (playerTeam p2)
+
 --main = print $ player1 == player2 -- False
 --main = print $ player1 == player7 -- True
 --main = print $ player1 == player3 -- False
